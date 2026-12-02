@@ -8,7 +8,7 @@ Gemini lee y escribe directo en tus notas. Con eso:
 - recuerda quién eres y cómo te gusta trabajar;
 - y va construyendo un **wiki personal** que crece con cada artículo, video o nota que le des.
 
-> **Dos ediciones:** esta es la **gratis**, con [Gemini CLI](https://github.com/google-gemini/gemini-cli) de Google: solo necesitas una cuenta de Google. Si tienes Claude Pro/Max, usa la **[edición Claude](https://github.com/xitzuko/claude-obsidian-assistant)**, que es la original y la más capaz.
+> **Dos ediciones:** esta es la **gratis**, con [Gemini CLI](https://github.com/google-gemini/gemini-cli) de Google, con una **API key gratis** de Google AI Studio. Si tienes Claude Pro/Max, usa la **[edición Claude](https://github.com/xitzuko/claude-obsidian-assistant)**, que es la original y la más capaz.
 > Las dos tienen instalador automático (sección 3), y tus notas sirven en ambas: puedes cambiarte cuando quieras.
 
 > No es una app ni un plugin. Son **carpetas de notas + un archivo de instrucciones (`GEMINI.md`)**. Todo es texto plano en tu PC y lo puedes cambiar como quieras.
@@ -73,9 +73,12 @@ La clave es **`GEMINI.md`**. Gemini CLI lee automáticamente ese archivo al abri
 
 - **Windows 10/11.** Los scripts son de PowerShell; en Mac o Linux todo lo demás funciona igual.
 - **[Obsidian](https://obsidian.md)**, gratis.
-- **[Gemini CLI](https://github.com/google-gemini/gemini-cli)**, el agente de terminal de Google. Con una cuenta personal de Google tiene un **nivel gratis con límite diario**, suficiente para las rutinas normales. Necesita [Node.js](https://nodejs.org) (el instalador lo pone solo).
+- **[Gemini CLI](https://github.com/google-gemini/gemini-cli)**, el agente de terminal de Google. Necesita [Node.js](https://nodejs.org) (el instalador lo pone solo).
+- **Una API key gratis de [Google AI Studio](https://aistudio.google.com/apikey).** Solo necesitas una cuenta de Google. El plan gratis usa los modelos **Flash** y tiene límite diario.
 
-> ⚠️ Los límites gratuitos los decide Google y pueden cambiar. Revisa los actuales en la página de Gemini CLI.
+> ℹ️ **Desde el 18 de junio de 2026, Gemini CLI ya no acepta el login gratis con cuenta de Google** (sale *"This client is no longer supported for Gemini Code Assist for individuals"*). Por eso esta edición usa una API key. Google sugiere migrar a [Antigravity CLI](https://antigravity.google); si prefieres esa ruta, también lee `GEMINI.md`, pero esta plantilla no la cubre todavía.
+
+> ⚠️ Los límites gratuitos los decide Google y pueden cambiar. Revísalos en la página de precios de la Gemini API. **La API key es secreta:** nunca la pegues en una nota del vault (terminaría en git).
 > Si un día se te acaban, las rutinas ligeras (`capture:`, `morning`) gastan poco; deja `ingest` y `lint` para otro día.
 
 ---
@@ -94,7 +97,7 @@ El script:
 4. instala lo que falte: Obsidian y Node.js (con winget) y Gemini CLI (con npm);
 5. opcional: activa el morning automático (sección 7).
 
-Al terminar, abre una terminal nueva, entra a la carpeta y escribe `gemini`. La primera vez elige **Login with Google**. Sigue en [4. Primeros pasos](#4-primeros-pasos).
+Al terminar, abre una terminal nueva, entra a la carpeta y escribe `gemini`. La primera vez elige **Use Gemini API Key**. La key se crea gratis en [Google AI Studio](https://aistudio.google.com/apikey); guárdala con `powershell -ExecutionPolicy Bypass -File Scripts\set-gemini-key.ps1` (el instalador ya lo ofrece). Sigue en [4. Primeros pasos](#4-primeros-pasos).
 
 > 💡 Antes de correr un script de internet, puedes leerlo: [install.ps1](install.ps1).
 > Si Obsidian pregunta *"Trust author and enable plugins"*, elige confiar: son los 3 plugins de arriba.
@@ -133,7 +136,7 @@ cd C:\Asistente
 ```powershell
 gemini
 ```
-La primera vez elige **Login with Google**.
+La primera vez elige **Use Gemini API Key**. La key se crea gratis en [Google AI Studio](https://aistudio.google.com/apikey); guárdala con `powershell -ExecutionPolicy Bypass -File Scripts\set-gemini-key.ps1` (el instalador ya lo ofrece).
 
 Listo. Gemini ya leyó tu `GEMINI.md`.
 
@@ -201,7 +204,7 @@ Las reglas que lo mantienen ordenado:
 
 Al iniciar sesión en Windows, Gemini corre el `morning` solo y te abre la nota del día con el briefing ya escrito.
 
-Necesitas Gemini CLI instalado y haber iniciado sesión al menos una vez (escribe `gemini` y entra con Google). En esta edición Gemini solo edita las notas; el script hace el commit de git por él. Luego corre:
+Necesitas Gemini CLI instalado y haber iniciado sesión al menos una vez (escribe `gemini` con la API key guardada con `Scripts\set-gemini-key.ps1`: el morning automático la lee de ahí). En esta edición Gemini solo edita las notas; el script hace el commit de git por él. Luego corre:
 ```powershell
 powershell -ExecutionPolicy Bypass -File C:\Asistente\Scripts\install-morning-task.ps1
 ```
@@ -276,6 +279,9 @@ No lo hagas si "buenas noches" es solo un saludo al empezar la conversación.
 | "running scripts is disabled" en PowerShell | Usa `powershell -ExecutionPolicy Bypass -File <script>` como en los ejemplos. |
 | `npm.ps1` / `gemini.ps1` "cannot be loaded because running scripts is disabled" | Windows bloquea los scripts de PowerShell. Opción 1: usa `npm.cmd` y `gemini.cmd` en vez de `npm` y `gemini`. Opción 2 (una vez, sin admin): `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. El instalador ya pregunta esto. |
 | `gemini` no se reconoce | Cierra y abre la terminal. Si sigue, corre `npm.cmd install -g @google/gemini-cli` otra vez. |
+| "This client is no longer supported for Gemini Code Assist for individuals" | Elegiste *Sign in with Google*, que Google cerró el 2026-06-18. Elige **Use Gemini API Key** y corre `Scripts\set-gemini-key.ps1`. Si ya habías elegido Google, escribe `/auth` dentro de Gemini para cambiarlo. |
+| La key nueva dice cuota 0 / "limit: 0" | Algunas keys nuevas tardan en tener cuota o la piden activar en AI Studio. Revisa la key en [aistudio.google.com](https://aistudio.google.com/apikey); si sigue en 0, crea otra. |
+| Error de cuota con un modelo Pro | El plan gratis es solo para modelos Flash. Escribe `/model` dentro de Gemini y elige uno Flash. |
 | "Quota exceeded" / límite diario | Se acabó el nivel gratis de hoy. Espera al día siguiente o usa la [edición Claude](https://github.com/xitzuko/claude-obsidian-assistant). |
 | El morning automático no corrió | Revisa `Scripts\logs\morning-<fecha>.log` y que exista la tarea *Assistant - Morning*. |
 | `git push` rechazado | La otra PC subió algo. Corre `git pull --rebase` y después `git push`. |

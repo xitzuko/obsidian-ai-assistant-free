@@ -170,11 +170,22 @@ if ($Edition -eq 'free') {
   }
 }
 
+# ---- 4b. API key de Gemini (edicion free) -------------------------------------------
+# Desde el 2026-06-18 Gemini CLI ya no acepta el login gratis con cuenta de Google; el camino gratis es una
+# API key de Google AI Studio. Se guarda en la variable de usuario GEMINI_API_KEY, nunca en el vault.
+if ($Edition -eq 'free') {
+  Step 'API key de Gemini (gratis, de Google AI Studio)'
+  Say '  Gemini CLI ya no deja entrar gratis con la cuenta de Google; ahora usa una API key gratuita.'
+  if ((Ask 'La configuro ahora? Abre la pagina de AI Studio (s/n)' 's') -match '^[sSyY]') {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Path 'Scripts\set-gemini-key.ps1')
+  } else { Say '  Ok. Hazlo despues con Scripts\set-gemini-key.ps1' }
+}
+
 # ---- 5. Morning automatico ------------------------------------------------------
 if (-not $NoMorning) {
   Step 'Morning automatico'
   Say '  Al iniciar sesion en Windows, la IA escribe tu briefing del dia y abre la nota.'
-  Say "  Necesita que antes inicies sesion en $AiName una vez (abajo te digo como)."
+  Say "  Necesita que antes inicies sesion en $AiName una vez (abajo te digo como)$(if ($Edition -eq 'free') { ' y la API key guardada' })."
   if ((Ask 'Lo activo? (s/n)' 'n') -match '^[sSyY]') {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Path 'Scripts\install-morning-task.ps1')
   } else { Say '  Ok. Puedes activarlo despues con Scripts\install-morning-task.ps1' }
@@ -186,7 +197,7 @@ Say "  Tu vault: $Path" 'Green'
 Say ''
 Say '  Siguientes pasos:'
 Say "   1. Abre una terminal NUEVA y corre:   cd `"$Path`"; $AiCmd"
-Say "      La primera vez te pide iniciar sesion$(if ($Edition -eq 'pro') { ' (Claude Pro/Max o API key de la Console)' } else { ' con tu cuenta de Google' })."
+Say "      La primera vez te pide iniciar sesion$(if ($Edition -eq 'pro') { ' (Claude Pro/Max o API key de la Console)' } else { ': elige "Use Gemini API Key"' })."
 Say '   2. Escribe:   entrevistame para llenar About Me'
 Say '   3. Despues:   morning'
 Say '  En Obsidian, si pregunta "Trust author and enable plugins", elige confiar (los plugins son Templater, Dataview y Tasks).'
