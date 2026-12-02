@@ -24,7 +24,7 @@ if (Test-Path $marker) { exit 0 }
 # Da tiempo a Windows y a la red después de iniciar sesión.
 Start-Sleep -Seconds 45
 
-$gemini = (Get-Command gemini -ErrorAction SilentlyContinue).Source
+$gemini = (Get-Command gemini.cmd -ErrorAction SilentlyContinue).Source   # .cmd: gemini.ps1 puede estar bloqueado
 if (-not $gemini) { $gemini = Join-Path $env:APPDATA 'npm\gemini.cmd' }
 if (-not (Test-Path $gemini)) { "gemini CLI no encontrado (npm install -g @google/gemini-cli)" | Out-File $log -Append -Encoding utf8; exit 1 }
 

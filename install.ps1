@@ -143,11 +143,30 @@ if (-not $SkipApps) {
   } else {
     if (-not (Has 'node')) { Install-App 'OpenJS.NodeJS.LTS' 'Node.js LTS' }
     if (Has 'gemini') { Say '  Gemini CLI ya esta instalado.' }
-    elseif (Has 'npm') {
+    elseif (Has 'npm.cmd') {
+      # npm.cmd, no npm: npm.ps1 lo bloquea la politica de scripts por defecto de Windows
       Say '  Instalando Gemini CLI (npm)...'
-      & npm install -g '@google/gemini-cli'
+      & npm.cmd install -g '@google/gemini-cli'
       Refresh-Path
-    } else { Say '  No encontre npm. Cierra y abre PowerShell y corre: npm install -g @google/gemini-cli' 'Yellow' }
+    } else { Say '  No encontre npm. Cierra y abre PowerShell y corre: npm.cmd install -g @google/gemini-cli' 'Yellow' }
+  }
+}
+
+# npm instala "gemini" como script de PowerShell (gemini.ps1). Windows bloquea los scripts por defecto,
+# asi que escribir "gemini" daria el error "running scripts is disabled". Se pregunta antes de cambiar nada.
+if ($Edition -eq 'free') {
+  $eff = [string](Get-ExecutionPolicy)
+  if (@('Restricted', 'AllSigned', 'Undefined') -contains $eff) {
+    Step 'Permiso para scripts de PowerShell'
+    Say '  Windows bloquea los scripts de PowerShell y "gemini" es uno (lo instala npm).'
+    Say '  Opcion recomendada: RemoteSigned solo para tu usuario. Permite scripts instalados en tu PC;'
+    Say '  los descargados de internet siguen necesitando firma. No requiere admin.'
+    if ((Ask 'Lo cambio? (s/n)' 's') -match '^[sSyY]') {
+      try {
+        Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+        Say '  Listo: politica RemoteSigned para tu usuario.' 'Green'
+      } catch { Say '  No se pudo cambiar (quiza una politica de la empresa). Usa "gemini.cmd" en lugar de "gemini".' 'Yellow'; $AiCmd = 'gemini.cmd' }
+    } else { Say '  Ok, no cambio nada. Abre Gemini con "gemini.cmd" en lugar de "gemini".'; $AiCmd = 'gemini.cmd' }
   }
 }
 

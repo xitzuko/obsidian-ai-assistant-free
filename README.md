@@ -123,7 +123,7 @@ En PowerShell, instala Node.js y luego Gemini CLI (cierra y abre PowerShell entr
 winget install --id OpenJS.NodeJS.LTS -e
 ```
 ```powershell
-npm install -g @google/gemini-cli
+npm.cmd install -g @google/gemini-cli
 ```
 
 ### Paso 4: Abre el vault en Gemini CLI
@@ -274,7 +274,8 @@ No lo hagas si "buenas noches" es solo un saludo al empezar la conversación.
 | Gemini no sigue las rutinas | Revisa que abriste **la carpeta del vault** (donde está `GEMINI.md`), no una subcarpeta. |
 | Las plantillas salen con `<% tp... %>` | Templater no está activo, o su *Template folder* no es `Templates`. Gemini las rellena igual cuando él crea la nota. |
 | "running scripts is disabled" en PowerShell | Usa `powershell -ExecutionPolicy Bypass -File <script>` como en los ejemplos. |
-| `gemini` no se reconoce | Cierra y abre la terminal. Si sigue, corre `npm install -g @google/gemini-cli` otra vez. |
+| `npm.ps1` / `gemini.ps1` "cannot be loaded because running scripts is disabled" | Windows bloquea los scripts de PowerShell. Opción 1: usa `npm.cmd` y `gemini.cmd` en vez de `npm` y `gemini`. Opción 2 (una vez, sin admin): `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. El instalador ya pregunta esto. |
+| `gemini` no se reconoce | Cierra y abre la terminal. Si sigue, corre `npm.cmd install -g @google/gemini-cli` otra vez. |
 | "Quota exceeded" / límite diario | Se acabó el nivel gratis de hoy. Espera al día siguiente o usa la [edición Claude](https://github.com/xitzuko/claude-obsidian-assistant). |
 | El morning automático no corrió | Revisa `Scripts\logs\morning-<fecha>.log` y que exista la tarea *Assistant - Morning*. |
 | `git push` rechazado | La otra PC subió algo. Corre `git pull --rebase` y después `git push`. |
