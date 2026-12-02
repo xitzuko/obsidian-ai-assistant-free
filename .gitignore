@@ -1,0 +1,16 @@
+# Obsidian: estado de la interfaz y cachés
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Binarios grandes fuera del historial
+Raw/assets/*.mp4
+Raw/assets/*.mov
+
+# Logs del morning automático
+Scripts/logs/
