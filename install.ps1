@@ -105,6 +105,9 @@ foreach ($p in $plugins) {
 Put 'community-plugins.json' ('[' + (($ok | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']')
 Put 'daily-notes.json' '{"folder":"Daily","format":"YYYY-MM-DD","template":"Templates/Nota diaria"}'
 Put 'app.json' '{"attachmentFolderPath":"Raw/assets","alwaysUpdateLinks":true}'
+# Dashboard.md usa consultas dataviewjs; el snippet asistente-hud le da estilo.
+if ($ok -contains 'dataview') { Put 'plugins\dataview\data.json' '{"enableDataviewJs":true,"enableInlineDataviewJs":false}' }
+Put 'appearance.json' '{"enabledCssSnippets":["asistente-hud"]}'
 if ($ok -contains 'templater-obsidian') {
   Put 'plugins\templater-obsidian\data.json' '{"templates_folder":"Templates","trigger_on_file_creation":true}'
 }
@@ -200,6 +203,7 @@ Say "   1. Abre una terminal NUEVA y corre:   cd `"$Path`"; $AiCmd"
 Say "      La primera vez te pide iniciar sesion$(if ($Edition -eq 'pro') { ' (Claude Pro/Max o API key de la Console)' } else { ': elige "Use Gemini API Key"' })."
 Say '   2. Escribe:   entrevistame para llenar About Me'
 Say '   3. Despues:   morning'
+Say '   Dashboard: escribe   hud   (o doble clic en Scripts\hud.cmd). En Obsidian: abre la nota Dashboard.'
 Say '  En Obsidian, si pregunta "Trust author and enable plugins", elige confiar (los plugins son Templater, Dataview y Tasks).'
 if (-not $NoOpen) {
   if ($registered) { Start-Process ('obsidian://open?vault=' + [uri]::EscapeDataString($vaultName)) }

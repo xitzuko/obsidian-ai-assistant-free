@@ -1,0 +1,48 @@
+{
+  "assistant": "Asistente",
+  "salutation": "",
+  "ai": "gemini",
+  "tag": "asistente",
+  "title": "centro de mando",
+  "icon": "◆",
+  "quote": "",
+  "clock24": false,
+  "music": "",
+  "study": {
+    "enabled": false,
+    "title": "Plan de estudio",
+    "desc": "Lunes a viernes, 18:00–20:00. Teoría primero, práctica después.",
+    "note": "",
+    "task": "sesión de estudio",
+    "start": "2027-01-04",
+    "end": "2027-03-26",
+    "days": [1, 2, 3, 4, 5],
+    "from": "18:00",
+    "to": "20:00",
+    "blocks": [ { "until": "19:00", "name": "Teoría" }, { "until": "20:00", "name": "Práctica" } ],
+    "schedule": "18:00–19:00 teoría · 19:00–20:00 práctica",
+    "off": [],
+    "phases": [
+      { "from": "2027-01-04", "to": "2027-02-12", "topic": "Tema 1", "what": "Qué vas a ver en esta etapa", "res": "Curso o libro" },
+      { "from": "2027-02-15", "to": "2027-03-26", "topic": "Tema 2", "what": "Qué vas a ver en esta etapa", "res": "Curso o libro" }
+    ],
+    "parallel": [],
+    "after": [],
+    "notes": ["Semana {week}: termina cada sesión con ejercicios, no con un video."],
+    "overText": "Plan terminado",
+    "countdown": { "label": "días para el examen", "date": "2027-03-29", "note": "" },
+    "foot": ""
+  },
+  "chat": {
+    "suggestions": ["¿Qué tengo pendiente hoy?", "morning", "Resume mi semana", "end of day"],
+    "model": "",
+    "permissionMode": "acceptEdits"
+  },
+  "habits": [
+    { "id": "estudio",   "label": "estudio",   "icon": "✎", "auto": "sesión de estudio" },
+    { "id": "ejercicio", "label": "ejercicio", "icon": "△" },
+    { "id": "lectura",   "label": "lectura",   "icon": "❧" },
+    { "id": "sin-scroll","label": "sin scroll","icon": "⊘" },
+    { "id": "dormir",    "label": "dormir temprano", "icon": "☾" }
+  ]
+}

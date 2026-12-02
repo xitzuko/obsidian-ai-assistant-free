@@ -24,8 +24,9 @@ Gemini lee y escribe directo en tus notas. Con eso:
 6. [El wiki que se escribe solo](#6-el-wiki-que-se-escribe-solo)
 7. [Extra: morning automático al prender la PC](#7-extra-morning-automático-al-prender-la-pc)
 8. [Extra: sincronizar varias PCs con GitHub](#8-extra-sincronizar-varias-pcs-con-github)
-9. [Personalízalo](#9-personalízalo)
-10. [Problemas comunes](#10-problemas-comunes)
+9. [Extra: el dashboard](#9-extra-el-dashboard)
+10. [Personalízalo](#10-personalízalo)
+11. [Problemas comunes](#11-problemas-comunes)
 
 ---
 
@@ -63,7 +64,7 @@ La clave es **`GEMINI.md`**. Gemini CLI lee automáticamente ese archivo al abri
 | `Wiki/` | **solo Gemini** | Conocimiento compilado de Raw y de tus conversaciones |
 | `Reference/` | tú | Tus manuales (la lista de comandos está aquí) |
 | `Templates/` | tú | Plantillas para la nota diaria y los proyectos |
-| `Scripts/` | tú + Gemini | Helpers de PowerShell (chequeo del wiki, del sistema, morning automático) |
+| `Scripts/` | tú + Gemini | Helpers de PowerShell (chequeo del wiki, del sistema, morning automático) y el dashboard web (`Scripts/hud/`) |
 
 **La regla de oro:** `Daily/` y `Projects/` son para **hacer**. `Wiki/` es para **saber**.
 
@@ -170,6 +171,7 @@ Listo. Gemini ya leyó tu `GEMINI.md`.
 | `lint` | Revisa la salud del wiki: contradicciones, links rotos, huecos |
 | `system check` | Batería, disco, RAM y procesos pesados |
 | `find big files in <carpeta>` | Los archivos más pesados |
+| `hud` | Abre el dashboard web, con chat |
 | `clean downloads` | Reporta qué sobra en Descargas (no borra sin preguntar) |
 
 También puedes hablarle normal: *"¿qué tengo pendiente esta semana?"*, *"¿qué decidí sobre X?"*, *"muévele la fecha a esta tarea"*.
@@ -248,7 +250,34 @@ Si las dos PCs se prenden el mismo día, la primera escribe el briefing y la seg
 
 ---
 
-## 9. Personalízalo
+## 9. Extra: el dashboard
+
+Dos paneles que leen las mismas notas:
+
+| | Qué es | Cómo se abre |
+|---|---|---|
+| **Dashboard web** | Una página local (http://localhost:7777) con saludo, reloj, hábitos de la semana, pendientes, calendario, proyectos, editor de notas y **chat con Gemini** | Escribe `hud` en Gemini, o doble clic en `Scripts\hud.cmd` |
+| **Dashboard de Obsidian** | La nota `Dashboard.md`: lo mismo dentro de Obsidian, más un mapa 3D de tu bóveda | Ábrela en Obsidian (usa Dataview, que el instalador deja listo) |
+
+En los dos se marcan tareas y hábitos con un clic. Ninguno crea notas por su cuenta.
+
+**Configúralo** en `Scripts/hud/dashboard.json` (lo leen los dos):
+- `assistant`: el nombre de tu asistente. `salutation`: cómo te llama (`"sir"`, tu nombre, o vacío).
+- `title`, `icon` y `quote`: el encabezado.
+- `habits`: tus hábitos. Con `"auto": "texto"`, el hábito se marca solo cuando completas una tarea que contiene ese texto.
+- `study`: un plan de estudio opcional, con horario, fases, racha y cuenta regresiva. Cambia `"enabled": false` a `true` y pon tus fechas.
+- `music`: un link de Spotify para el reproductor del menú.
+- Fotos: el banner va en `Scripts/hud/banner/` y tu foto de perfil en `Scripts/hud/icon/`.
+
+**El chat** usa Gemini CLI con tu API key, así que cada mensaje cuenta para el límite diario gratis. En `dashboard.json` → `chat`, `permissionMode: "acceptEdits"` le deja editar notas, y `"default"` lo deja en solo lectura. `model` puede quedarse vacío (usa el de Gemini CLI) o llevar un modelo, por ejemplo `gemini-2.5-flash`.
+
+**Voz (opcional):** `powershell -ExecutionPolicy Bypass -File Scripts\setup-voice.ps1` instala el dictado local (whisper.cpp) y voces gratis (edge-tts, necesita Python). Después, botón del micrófono o `Ctrl Espacio`.
+
+El servidor solo escucha en tu PC (localhost) y se apaga solo tras 30 min sin la página abierta. Para apagarlo ya: el botón ⏻ o `Scripts\hud.ps1 -Stop`. Si el vault tiene remoto de GitHub (sección 8), lo que marques en la web se sube solo.
+
+---
+
+## 10. Personalízalo
 
 Todo vive en `GEMINI.md`. Ábrelo y cámbialo:
 - **Personalidad:** formal, relajado, sarcástico, como un mayordomo inglés… tú decides.
@@ -270,7 +299,7 @@ No lo hagas si "buenas noches" es solo un saludo al empezar la conversación.
 
 ---
 
-## 10. Problemas comunes
+## 11. Problemas comunes
 
 | Problema | Solución |
 |---|---|
@@ -286,6 +315,8 @@ No lo hagas si "buenas noches" es solo un saludo al empezar la conversación.
 | El morning automático no corrió | Revisa `Scripts\logs\morning-<fecha>.log` y que exista la tarea *Assistant - Morning*. |
 | `git push` rechazado | La otra PC subió algo. Corre `git pull --rebase` y después `git push`. |
 | Obsidian Git dice "install Git for Windows" | Instala git (sección 8) y reinicia Obsidian. |
+| `Dashboard.md` se ve como código | En Obsidian: *Settings → Dataview → Enable JavaScript Queries*. Y activa el snippet *asistente-hud* en *Appearance → CSS snippets*. |
+| El dashboard web no abre | Corre `Scripts\hud.ps1 -Stop` y vuelve a abrirlo. Si sigue, otro programa usa el puerto 7777: `Scripts\hud.ps1 -Port 7778`. |
 
 ---
 

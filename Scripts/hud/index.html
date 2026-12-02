@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUD</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='5.5' fill='none' stroke='%23787774' stroke-width='1.5'/></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside id="side">
+  <div class="ws">
+    <div class="av" id="brand-av">·</div>
+    <div>
+      <div class="ws-name" id="brand-name">HUD</div>
+      <div class="ws-sub">Command center</div>
+    </div>
+    <button id="hide" class="hide-btn" title="Ocultar menú (Ctrl \)">«</button>
+  </div>
+  <input id="q" class="search" placeholder="Buscar notas…  Ctrl K" autocomplete="off" spellcheck="false">
+  <button id="new" class="new-btn" title="Nueva nota (Alt N)"><span class="ic">＋</span>Nueva nota</button>
+  <nav class="nav">
+    <a href="#/home" data-view="home"><span class="ic">◐</span>Inicio</a>
+    <a href="#/chat" data-view="chat"><span class="ic">❦</span><span id="nav-chat">Chat</span></a>
+    <a href="#/tasks" data-view="tasks"><span class="ic">☐</span>Tareas</a>
+    <a href="#/acc" data-view="acc"><span class="ic">◎</span>Accountability</a>
+    <a href="#/projects" data-view="projects"><span class="ic">▤</span>Proyectos</a>
+    <a href="#/study" data-view="study" id="nav-study" hidden><span class="ic">✎</span><span id="nav-study-t">Estudio</span></a>
+    <a href="#/vault" data-view="vault"><span class="ic">◯</span>Bóveda</a>
+  </nav>
+  <div class="label">Notas</div>
+  <div id="tree"></div>
+  <div id="music"></div>
+  <div class="foot">
+    <span class="st"><span id="updated">Cargando…</span><span id="sync"></span></span>
+    <button id="refresh" title="Actualizar">↻</button>
+    <button id="stop" title="Apagar el HUD">⏻</button>
+  </div>
+</aside>
+<div id="grip" title="Arrastre para cambiar el ancho · doble clic: tamaño normal"></div>
+<button id="unhide" class="unhide" title="Mostrar menú (Ctrl \)">»</button>
+<main id="main"><div id="page" class="page"></div></main>
+<div id="pop" class="pop" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
