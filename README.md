@@ -256,7 +256,7 @@ Dos paneles que leen las mismas notas:
 
 | | Qué es | Cómo se abre |
 |---|---|---|
-| **Dashboard web** | Una página local (http://localhost:7777) con saludo, reloj, hábitos de la semana, pendientes, calendario, proyectos, editor de notas y **chat con Gemini** | Escribe `hud` en Gemini, o doble clic en `Scripts\hud.cmd` |
+| **Dashboard web** | Una página local (http://localhost:7777) con saludo, reloj, hábitos de la semana, pendientes, calendario, proyectos, editor de notas y **chat con Gemini** | Abre `hud://open` en el navegador (guárdalo como marcador), escribe `hud` en Gemini, o doble clic en `Scripts\hud.cmd` |
 | **Dashboard de Obsidian** | La nota `Dashboard.md`: lo mismo dentro de Obsidian, más un mapa 3D de tu bóveda | Ábrela en Obsidian (usa Dataview, que el instalador deja listo) |
 
 En los dos se marcan tareas y hábitos con un clic. Ninguno crea notas por su cuenta.
@@ -272,6 +272,8 @@ En los dos se marcan tareas y hábitos con un clic. Ninguno crea notas por su cu
 **El chat** usa Gemini CLI con tu API key, así que cada mensaje cuenta para el límite diario gratis. En `dashboard.json` → `chat`, `permissionMode: "acceptEdits"` le deja editar notas, y `"default"` lo deja en solo lectura. `model` puede quedarse vacío (usa el de Gemini CLI) o llevar un modelo, por ejemplo `gemini-2.5-flash`.
 
 **Voz (opcional):** `powershell -ExecutionPolicy Bypass -File Scripts\setup-voice.ps1` instala el dictado local (whisper.cpp) y voces gratis (edge-tts, necesita Python). Después, botón del micrófono o `Ctrl Espacio`.
+
+**El enlace `hud://open`** arranca el servidor si está apagado y abre la página. El instalador lo registra; si instalaste a mano, corre una vez `powershell -ExecutionPolicy Bypass -File Scripts\register-hud-link.ps1` (en cada PC, y otra vez si mueves el vault). La primera vez el navegador pregunta si abrir *Windows PowerShell*: marca *permitir siempre*.
 
 El servidor solo escucha en tu PC (localhost) y se apaga solo tras 30 min sin la página abierta. Para apagarlo ya: el botón ⏻ o `Scripts\hud.ps1 -Stop`. Si el vault tiene remoto de GitHub (sección 8), lo que marques en la web se sube solo.
 
@@ -316,6 +318,7 @@ No lo hagas si "buenas noches" es solo un saludo al empezar la conversación.
 | `git push` rechazado | La otra PC subió algo. Corre `git pull --rebase` y después `git push`. |
 | Obsidian Git dice "install Git for Windows" | Instala git (sección 8) y reinicia Obsidian. |
 | `Dashboard.md` se ve como código | En Obsidian: *Settings → Dataview → Enable JavaScript Queries*. Y activa el snippet *asistente-hud* en *Appearance → CSS snippets*. |
+| `hud://open` no hace nada | Corre `Scripts\register-hud-link.ps1` (falta registrarlo en esta PC, o moviste el vault). |
 | El dashboard web no abre | Corre `Scripts\hud.ps1 -Stop` y vuelve a abrirlo. Si sigue, otro programa usa el puerto 7777: `Scripts\hud.ps1 -Port 7778`. |
 
 ---

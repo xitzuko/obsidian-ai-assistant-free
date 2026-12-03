@@ -184,6 +184,14 @@ if ($Edition -eq 'free') {
   } else { Say '  Ok. Hazlo despues con Scripts\set-gemini-key.ps1' }
 }
 
+# ---- Enlace hud:// ----------------------------------------------------------------
+Step 'Enlace hud://open'
+Say '  Abre el dashboard desde el navegador (marcador hud://open), y arranca su servidor si esta apagado.'
+Say '  Solo agrega una entrada para tu usuario de Windows; se quita con Scripts\register-hud-link.ps1 -Remove'
+if ((Ask 'Lo registro? (s/n)' 's') -match '^[sSyY]') {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Path 'Scripts\register-hud-link.ps1')
+} else { Say '  Ok. Puedes hacerlo despues con Scripts\register-hud-link.ps1' }
+
 # ---- 5. Morning automatico ------------------------------------------------------
 if (-not $NoMorning) {
   Step 'Morning automatico'
@@ -203,7 +211,7 @@ Say "   1. Abre una terminal NUEVA y corre:   cd `"$Path`"; $AiCmd"
 Say "      La primera vez te pide iniciar sesion$(if ($Edition -eq 'pro') { ' (Claude Pro/Max o API key de la Console)' } else { ': elige "Use Gemini API Key"' })."
 Say '   2. Escribe:   entrevistame para llenar About Me'
 Say '   3. Despues:   morning'
-Say '   Dashboard: escribe   hud   (o doble clic en Scripts\hud.cmd). En Obsidian: abre la nota Dashboard.'
+Say '   Dashboard: escribe   hud , o abre hud://open en el navegador. En Obsidian: abre la nota Dashboard.'
 Say '  En Obsidian, si pregunta "Trust author and enable plugins", elige confiar (los plugins son Templater, Dataview y Tasks).'
 if (-not $NoOpen) {
   if ($registered) { Start-Process ('obsidian://open?vault=' + [uri]::EscapeDataString($vaultName)) }

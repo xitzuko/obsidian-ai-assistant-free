@@ -183,7 +183,7 @@ Crea `Projects/<nombre>.md` desde `Templates/Proyecto.md`. Luego hazme 2–3 pre
 Corre `powershell -ExecutionPolicy Bypass -File Scripts/system-check.ps1` y repórtalo como la computadora de una nave: batería, disco, memoria, procesos más pesados y uptime. Marca lo que merezca atención y sugiere un arreglo.
 
 ### "hud" / "abre el dashboard"
-Corre `powershell -ExecutionPolicy Bypass -File Scripts/hud.ps1`. Arranca el dashboard web (http://localhost:7777) si no está corriendo y lo abre en el navegador. Se configura en `Scripts/hud/dashboard.json`; la versión de Obsidian es la nota `Dashboard.md`. Para apagarlo: `Scripts/hud.ps1 -Stop`.
+Corre `powershell -ExecutionPolicy Bypass -File Scripts/hud.ps1`. Arranca el dashboard web (http://localhost:7777) si no está corriendo y lo abre en el navegador. Se configura en `Scripts/hud/dashboard.json`; la versión de Obsidian es la nota `Dashboard.md`. Para apagarlo: `Scripts/hud.ps1 -Stop`. El enlace `hud://open` hace lo mismo desde el navegador (se registra una vez por PC con `Scripts/register-hud-link.ps1`).
 
 ### "find big files" / "clean downloads"
 - `Scripts/big-files.ps1 -Path <carpeta>` lista los archivos más grandes.
