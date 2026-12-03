@@ -261,6 +261,12 @@ Dos paneles que leen las mismas notas:
 
 En los dos se marcan tareas y hábitos con un clic. Ninguno crea notas por su cuenta.
 
+**El dashboard web se edita como Notion.**
+- En el menú lateral, **Páginas** trae *Inicio* y un *Student dashboard* (horario de clases, pomodoro, entregas y exámenes, apuntes recientes, plan de estudio). Al pasar el cursor por el título de la sección aparece **+**, que crea una página nueva; **···** junto a cada página la renombra, le cambia el icono o la portada, la duplica o la borra.
+- Cada página es una cuadrícula de bloques. Al pasar el cursor sobre uno aparecen **+** (agrega otro debajo) y **⋮⋮** (arrástralo para moverlo; un clic abre su menú: configurar, duplicar, ancho completo, mover a otra página, eliminar). La esquina inferior derecha cambia su tamaño, y **Ctrl Z** deshace.
+- El horario se llena con doble clic, una clase por línea: `Lun 07:00-08:30 Cálculo | Aula 1101`.
+- El diseño se guarda en `Scripts/hud/layout.json` (si lo borras, vuelve el diseño de fábrica). La nota `Dashboard.md` de Obsidian no cambia: es fija.
+
 **Configúralo** en `Scripts/hud/dashboard.json` (lo leen los dos):
 - `assistant`: el nombre de tu asistente. `salutation`: cómo te llama (`"sir"`, tu nombre, o vacío).
 - `title`, `icon` y `quote`: el encabezado.

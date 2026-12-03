@@ -11,12 +11,14 @@ $vault     = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $bannerDir = Join-Path $web 'banner'
 $iconDir   = Join-Path $web 'icon'
 $dashFile  = Join-Path $web 'dashboard.json'
+$layoutFile = Join-Path $web 'layout.json'   # pages and widget grid, written by the page (edit mode)
 $imgRe     = '^\.(jpe?g|png|webp|gif|avif)$'
 
 $static = @{
   '/'           = 'index.html'
   '/index.html' = 'index.html'
   '/app.js'     = 'app.js'
+  '/pages.js'   = 'pages.js'
   '/style.css'  = 'style.css'
 }
 $types = @{
@@ -63,8 +65,9 @@ function Get-VaultJson {
   }
   # dashboard.json goes as a raw string; the page parses it (avoids PS 5.1 JSON quirks)
   $dash = if (Test-Path -LiteralPath $dashFile) { [IO.File]::ReadAllText($dashFile, [Text.Encoding]::UTF8) } else { '{}' }
+  $layout = if (Test-Path -LiteralPath $layoutFile) { [IO.File]::ReadAllText($layoutFile, [Text.Encoding]::UTF8) } else { '' }
   $voiceInfo = [pscustomobject]@{ eleven = [bool](Get-ElevenKey) }
-  $obj = [pscustomobject]@{ generated = (Get-Date).ToString('s'); vaultName = (Split-Path $vault -Leaf); dash = $dash; banners = @(Get-Banners); iconImg = (Get-IconFile); voice = $voiceInfo; files = @($list) }
+  $obj = [pscustomobject]@{ generated = (Get-Date).ToString('s'); vaultName = (Split-Path $vault -Leaf); dash = $dash; layout = $layout; banners = @(Get-Banners); iconImg = (Get-IconFile); voice = $voiceInfo; files = @($list) }
   ConvertTo-Json -InputObject $obj -Depth 4 -Compress
 }
 
@@ -100,7 +103,7 @@ function Set-Habit([string]$date, [string]$id, [bool]$on) {
 
 # ---- Note editing (the web editor) ----------------------------------------
 # Paths are vault-relative .md files. Raw/ (immutable), Wiki/ (Hollis only), Scripts/ and hidden folders are refused.
-$writes = @('/api/habit', '/api/task', '/api/sync/now', '/api/note/save','/api/note/rename', '/api/note/trash', '/api/config/music', '/api/chat/send', '/api/chat/poll', '/api/chat/stop', '/api/chat/upload', '/api/voice/stt', '/api/voice/tts')
+$writes = @('/api/habit', '/api/task', '/api/sync/now', '/api/note/save','/api/note/rename', '/api/note/trash', '/api/config/music', '/api/layout', '/api/chat/send', '/api/chat/poll', '/api/chat/stop', '/api/chat/upload', '/api/voice/stt', '/api/voice/tts')
 
 function Read-Body {
   $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
@@ -216,6 +219,17 @@ function Set-Music($b) {
   if ($raw -match '"music"\s*:\s*"[^"]*"') { $raw = [regex]::Replace($raw, '"music"\s*:\s*"[^"]*"', { param($m) '"music": "' + $url + '"' }) }
   else { $raw = [regex]::Replace($raw, '^\s*\{', { param($m) "{`n  `"music`": `"$url`"," }) }
   [IO.File]::WriteAllText($dashFile, $raw, (New-Object Text.UTF8Encoding($false)))
+  return 200, 'ok'
+}
+
+# Raw JSON body -> layout.json (pages + widget grid). Must parse, have a pages array, and stay small.
+function Save-Layout {
+  $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
+  $t = $sr.ReadToEnd(); $sr.Close()
+  if ($t.Length -gt 500000) { return 413, 'layout too large' }
+  try { $o = $t | ConvertFrom-Json } catch { return 400, 'bad json' }
+  if (-not $o -or $null -eq $o.pages) { return 400, 'no pages' }
+  [IO.File]::WriteAllText($layoutFile, $t, (New-Object Text.UTF8Encoding($false)))
   return 200, 'ok'
 }
 
@@ -618,7 +632,8 @@ function Get-VaultSig {
     $n++; $sum += ($t % 1000000007) + $f.Length
     if ($t -gt $max) { $max = $t }
   }
-  "$n-$max-$sum"
+  $lt = if (Test-Path -LiteralPath $layoutFile) { [IO.File]::GetLastWriteTimeUtc($layoutFile).Ticks } else { 0 }
+  "$n-$max-$sum-$lt"
 }
 
 # GET /api/sig -> {"sig":"...","pending":n,"running":bool,"sync":{state,msg,time,head}|null}
@@ -696,6 +711,9 @@ while ($listener.IsListening) {
         if ($code -eq 200) { $res.ContentType = 'application/json; charset=utf-8' }
       } elseif ($path -eq '/api/voice/stt') {
         $code, $msg = Convert-Speech
+      } elseif ($path -eq '/api/layout') {
+        $code, $msg = Save-Layout
+        if ($code -eq 200) { Request-Sync @('Scripts/hud/layout.json') 15 }
       } else {
         $b = Read-Body
         if (-not $b) { $code, $msg = 400, 'empty body' }

@@ -114,6 +114,7 @@ function build(j) {
     voiceInfo: j.voice || {},
     banners: [].concat(j.banners || []),
     iconImg: j.iconImg || '',
+    layoutRaw: j.layout || '',
     latest: dailies.at(-1) || null,
     todayNote: byPath[`Daily/${today}.md`] || null,
     projects: files.filter(f => f.path.startsWith('Projects/') && f.fm.type === 'project'),
@@ -519,60 +520,7 @@ function renderMusic() {
 }
 
 // ── Views ─────────────────────────────────────────────────
-function viewHome() {
-  const now = new Date();
-  const hr = now.getHours();
-  const greet = hr < 5 ? 'Buenas noches' : hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches';
-  const dt = datedTasks(), dr = dragging(), st = STUDY ? study() : null, ev = events();
-  const base = S.todayNote || S.latest;
-  const top = base ? base.tasks.filter(t => /^top 3/i.test(t.section) && t.text.trim()) : [];
-  const rest = base ? base.tasks.filter(t => !/^top 3/i.test(t.section) && isOpen(t) && t.text.trim()) : [];
-  const brief = base ? sectionText(base, /briefing/i) : null;
-  const red = dr.filter(x => x.days >= 3);
-  const open = rest.length + top.filter(isOpen).length;
-  const dated = [...dt.over, ...dt.today, ...dt.soon];
-
-  const hello = `${hi(greet)}. ${cap(DIAS[now.getDay()])} ${now.getDate()} de ${MESES[now.getMonth()]}: `
-    + `${open} pendientes, <span class="${dt.over.length ? 'late' : ''}">${dt.over.length} vencidas</span>${st ? `, racha de estudio de ${st.streak}` : ''}.`
-    + (S.todayNote ? '' : ` <span class="muted">Aún no hay nota de hoy (muestro la de ${esc(S.latest?.name || '—')}); dígale <code>morning</code> a ${esc(NAME)}.</span>`);
-
-  const left = `
-    ${clockHtml()}
-    ${st && st.toGoal != null ? `<div class="mini"><div class="n">${Math.max(0, st.toGoal)}</div><div class="l">${esc(STUDY.countdown.label || 'días')}${STUDY.countdown.note ? '*' : ''}</div></div>` : ''}
-    ${st ? `<a class="card" href="#/study"><div class="ch">${esc(STUDY.title)}</div>
-      <div class="big ${st.status.live ? 'live' : ''}">${esc(st.status.text)}</div>
-      <div class="muted small">${st.over ? 'Plan completo' : st.phase && st.started ? `${esc(st.phase.topic)} · hasta el ${fmtShort(st.phase.to)}` : `El plan empieza el ${fmtShort(STUDY.start)}`}</div>
-      ${bar(st.pct)}</a>` : ''}
-    ${blk('Próximos días', ev.length
-      ? ev.map(e => `<div class="evl">${e.icon} ${esc(e.txt)} <span class="faint">· ${relDays(e.days)}</span></div>`).join('')
-      : '<p class="empty">Sin fechas especiales en 14 días.</p>')}`;
-
-  const center = `
-    ${red.length ? `<div class="callout warn"><div class="ct">Decida hoy</div>${taskList(red.map(x => x.t))}<div class="hint">Hacer hoy · reprogramar · matar con <code>kill:</code></div></div>` : ''}
-    ${blk('Hábitos', `<div class="tbl-cap">✔ Semana del ${fmtShort(weekDays()[0])}</div>${habitTable()}`, true)}
-    ${blk('Pendientes', taskList(rest), true)}
-    ${brief ? `<details class="brief"><summary>Briefing de ${esc(NAME)} · ${esc(base.name)}</summary><div class="doc">${mdIn(base.path, brief)}</div></details>` : ''}`;
-
-  const right = `
-    <div class="cal" id="cal">${calendarInner()}</div>
-    ${blk('Prioridades de hoy', (top.length ? taskList(top) : '<p class="empty">Sin Top 3 todavía.</p>')
-      + (!S.todayNote && base && top.length ? `<div class="faint small">de ${esc(base.name)}</div>` : ''))}
-    ${blk('Con fecha', dated.length ? taskList(dated) : '<p class="empty">Nada con fecha esta semana.</p>')}`;
-
-  return `${coverHtml()}
-    <div class="dash">
-      ${iconHtml()}
-      <h1 class="dtitle">${esc(S.dash.title)}</h1>
-      <div class="hello"><span class="hello-i">❦</span><div>${hello}</div></div>
-      <div class="ask">
-        <input id="ask-in" placeholder="Pregúntele algo a ${esc(NAME)}… o hable con Ctrl Espacio" autocomplete="off" spellcheck="true" lang="es">
-        <button class="mic" data-act="mic" title="Hablar (Ctrl Espacio)">${MIC_SVG}</button>
-        <a href="#/chat" class="faint small">${chat.job ? `${esc(NAME)} está respondiendo…` : chat.msgs.length ? 'Ver conversación' : 'Abrir chat'} →</a>
-      </div>
-      <div class="dgrid"><div class="col">${left}</div><div class="col">${center}</div><div class="col">${right}</div></div>
-      <p class="faint small foot-note">${st && STUDY.countdown?.note ? `* ${esc(STUDY.countdown.note)} ` : ''}Nombre, hábitos, plan de estudio, icono y título: <code>Scripts/hud/dashboard.json</code>. Fotos: <code>Scripts/hud/banner/</code>. Foto de perfil: <code>Scripts/hud/icon/</code>.</p>
-    </div>`;
-}
+// The home page is now a grid of widgets: see pages.js
 
 function viewTasks() {
   const dt = datedTasks();
@@ -1631,14 +1579,16 @@ function route() {
   $('#brand-name').textContent = NAME; $('#brand-av').textContent = NAME.charAt(0).toUpperCase();
   $('#nav-chat').textContent = `Hablar con ${NAME}`;
   $('#nav-study').hidden = !STUDY; if (STUDY) $('#nav-study-t').textContent = STUDY.title;
-  const views = { home: viewHome, chat: viewChat, tasks: viewTasks, acc: viewAcc, projects: viewProjects, study: viewStudy, vault: viewVault };
-  const fn = isDoc ? null : (views[view] || viewHome);
+  const views = { chat: viewChat, tasks: viewTasks, acc: viewAcc, projects: viewProjects, study: viewStudy, vault: viewVault };
+  const pid = currentPageId();                       // #/home or #/p/<id>: an editable page (pages.js)
+  const isPage = !isDoc && (pid != null || !views[view]);
+  const fn = isDoc ? null : isPage ? () => viewPage(pid ?? 'home') : views[view];
   let html;
   try { html = fn ? fn() : view === 'edit' ? viewEdit(current) : viewNote(current); }
   catch (e) { html = head('Algo falló', String(e)); console.error(e); }
   const main = $('#main'), keep = hash === lastHash ? main.scrollTop : 0;
   anim++;
-  $('#page').className = fn === viewHome ? 'page dash-page' : 'page';
+  $('#page').className = isPage ? 'page dash-page' : 'page';
   $('#page').innerHTML = html;
   tickClock();
   if (view === 'vault') startSphere();
@@ -1647,9 +1597,11 @@ function route() {
   $('#page').classList.toggle('chat-page', fn === viewChat);
   main.scrollTop = keep;
   lastHash = hash;
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (view || 'home')));
+  document.querySelectorAll('.nav a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === view));
+  renderPages();
   renderTree();
-  document.title = current ? `${current.split('/').pop().replace(/\.md$/, '')} · ${NAME}` : NAME;
+  pomoTick();
+  document.title = current ? `${current.split('/').pop().replace(/\.md$/, '')} · ${NAME}` : isPage && curPage() ? curPage().title : NAME;
 }
 
 async function load() {
@@ -1657,7 +1609,7 @@ async function load() {
     const r = await fetch('/api/vault', { cache: 'no-store' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const j = await r.json();
-    const sig = j.files.map(f => f.path + f.mtime).join('|');
+    const sig = j.files.map(f => f.path + f.mtime).join('|') + '|' + (j.layout || '');
     $('#updated').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
     // Re-render only if a note changed or the day turned (keeps scroll, open sections and the sphere)
     if (S && sig === lastSig && S.today === ymd(new Date())) return;
@@ -1665,7 +1617,8 @@ async function load() {
     const first = !S;
     S = build(j);
     renderMusic();
-    if (!first && (editing || onChat())) { renderTree(); return; }   // never re-render the page under the cursor
+    syncLayout();
+    if (!first && (editing || onChat() || pageBusy())) { renderTree(); renderPages(); return; }   // never re-render the page under the cursor
     route();
   } catch (e) {
     $('#updated').textContent = 'Sin conexión con el servidor';
